@@ -1,12 +1,12 @@
 package org.yaroslaavl.notificationservice.service.impl;
 
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StreamUtils;
 import org.yaroslaavl.notificationservice.database.entity.Notification;
 import org.yaroslaavl.notificationservice.database.entity.enums.EntityType;
@@ -48,7 +48,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional
-    public Notification create(NotificationDto notificationDto) {
+    public Notification create(NotificationDto notificationDto, UUID eventId) {
         NotificationType notificationType = NotificationType.valueOf(notificationDto.notificationType());
         EntityType entityType = EntityType.valueOf(notificationDto.entityType());
         Map<String, String> requestedVariables = notificationDto.contentVariables();
@@ -63,6 +63,7 @@ public class NotificationServiceImpl implements NotificationService {
         String content = renderContent(notificationDto.content(), variables, notificationType, entityType);
 
         Notification notification = Notification.builder()
+                .eventId(eventId)
                 .userId(notificationDto.userId() != null ? notificationDto.userId() : null)
                 .targetUserId(notificationDto.targetUserId())
                 .entityId(notificationDto.entityId() != null ? UUID.fromString(notificationDto.entityId()) : null)
@@ -101,6 +102,13 @@ public class NotificationServiceImpl implements NotificationService {
         }
 
         return notification;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean checkIfExists(UUID eventId) {
+        Objects.requireNonNull(eventId, "eventId must not be null");
+        return notificationRepository.existsByEventId(eventId);
     }
 
     @Override

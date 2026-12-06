@@ -6,9 +6,13 @@ import org.yaroslaavl.notificationservice.dto.NotificationDto;
 import org.yaroslaavl.notificationservice.dto.NotificationShortDto;
 import org.yaroslaavl.notificationservice.dto.PageShortDto;
 
+import java.util.UUID;
+
 public interface NotificationService {
 
-    Notification create(NotificationDto notificationDto);
+    Notification create(NotificationDto notificationDto, UUID eventId);
+
+    boolean checkIfExists(UUID eventId);
 
     PageShortDto<NotificationShortDto> mine(String userKeyId, Pageable pageable);
 }

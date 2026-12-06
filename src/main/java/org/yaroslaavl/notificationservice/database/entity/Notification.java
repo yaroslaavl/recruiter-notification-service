@@ -17,7 +17,8 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@Table(name = "notification", schema = "notification_data")
+@Table(name = "notification", schema = "notification_data",
+        uniqueConstraints = @UniqueConstraint(name = "uk_notification_event_id", columnNames = "event_id"))
 public class Notification {
 
     @Id
@@ -46,6 +47,9 @@ public class Notification {
 
     @Column(name = "is_read")
     Boolean isRead;
+
+    @Column(name = "event_id", nullable = false)
+    UUID eventId;
 
     @CreationTimestamp
     @Column(name = "created_at")

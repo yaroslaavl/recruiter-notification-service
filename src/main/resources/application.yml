@@ -1,17 +1,47 @@
+server:
+  port: 8081
+
 spring:
-  cloud:
-    consul:
-      host: localhost
-      port: 8500
-      discovery:
-        enabled: true
-      config:
-        enabled: true
-        format: yaml
-  config:
-    import: 'consul:'
   application:
     name: notification-service
+  mail:
+    protocol: smtp
+    default-encoding: UTF-8
+    test-connection: false
+  flyway:
+    enabled: true
+    create-schemas: true
+    baseline-on-migrate: true
+    default-schema: notification_data
+    locations: classpath:db/migration
+  jpa:
+    hibernate:
+      ddl-auto: none
+      database-platform: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: notification_data
+
+rabbitmq:
+  queues:
+    user:
+      name: user-queue
+    recruiting:
+      name: recruiting-queue
+    communication:
+      name: communication-queue
+
+mail:
+  send_from: recruiting_app@pro-recruiter.pl
+
+keycloak:
+  notification-service:
+    realm: recruiter-app
+    client_id: ${KEYCLOAK_NOTIFICATION_CLIENT_ID:notification-service}
+    client_secret: ${KEYCLOAK_NOTIFICATION_CLIENT_SECRET}
+    urls:
+      token: ${KEYCLOAK_TOKEN_URL:http://localhost:9090/realms/recruiter-app/protocol/openid-connect/token}
 
 email:
   allowedEmails:
