@@ -1,4 +1,4 @@
-package org.yaroslaavl.notificationservice.dto;
+package org.yaroslaavl.notificationservice.broker.dto;
 
 import java.util.UUID;
 

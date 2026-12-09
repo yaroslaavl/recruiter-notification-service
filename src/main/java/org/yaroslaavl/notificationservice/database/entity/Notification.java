@@ -48,7 +48,7 @@ public class Notification {
     @Column(name = "is_read")
     Boolean isRead;
 
-    @Column(name = "event_id", nullable = false)
+    @Column(name = "event_id", nullable = false, unique = true)
     UUID eventId;
 
     @CreationTimestamp

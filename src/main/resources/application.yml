@@ -2,6 +2,11 @@ server:
   port: 8081
 
 spring:
+  kafka:
+    consumer:
+      enable-auto-commit: false
+    listener:
+      ack-mode: record
   application:
     name: notification-service
   mail:
@@ -23,17 +28,16 @@ spring:
       hibernate:
         default_schema: notification_data
 
-rabbitmq:
-  queues:
-    user:
-      name: user-queue
-    recruiting:
-      name: recruiting-queue
-    communication:
-      name: communication-queue
-
 mail:
   send_from: recruiting_app@pro-recruiter.pl
+
+kafka:
+  dlt:
+    replicas: ${KAFKA_REPLICAS:2}
+  topics:
+    user-notification: user-notification-created-event
+    communication-notification: communication-notification-created-event
+    recruiting-notification: recruiting-notification-created-event
 
 keycloak:
   notification-service:
