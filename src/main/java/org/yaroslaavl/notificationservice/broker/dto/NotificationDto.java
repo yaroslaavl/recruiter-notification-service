@@ -1,9 +1,11 @@
-package org.yaroslaavl.notificationservice.dto;
+package org.yaroslaavl.notificationservice.broker.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import lombok.Builder;
 
 import java.util.Map;
 
+@Builder
 public record NotificationDto(
         String userId,
         @NotBlank String targetUserId,

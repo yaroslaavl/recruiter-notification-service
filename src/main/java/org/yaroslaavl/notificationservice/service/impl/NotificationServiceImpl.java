@@ -8,11 +8,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StreamUtils;
+import org.yaroslaavl.notificationservice.broker.dto.NotificationDto;
 import org.yaroslaavl.notificationservice.database.entity.Notification;
 import org.yaroslaavl.notificationservice.database.entity.enums.EntityType;
 import org.yaroslaavl.notificationservice.database.entity.enums.NotificationType;
 import org.yaroslaavl.notificationservice.database.repository.NotificationRepository;
-import org.yaroslaavl.notificationservice.dto.NotificationDto;
 import org.yaroslaavl.notificationservice.dto.NotificationShortDto;
 import org.yaroslaavl.notificationservice.dto.PageShortDto;
 import org.yaroslaavl.notificationservice.exception.MissingEmailException;
@@ -97,6 +97,7 @@ public class NotificationServiceImpl implements NotificationService {
                         notification.getContent()
                 );
             } catch (Exception e) {
+                //retry
                 log.error("Failed to send email to {}: {}", to, e.getMessage());
             }
         }

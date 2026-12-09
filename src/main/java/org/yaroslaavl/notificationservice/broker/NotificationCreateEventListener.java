@@ -3,10 +3,10 @@ package org.yaroslaavl.notificationservice.broker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.exception.ConstraintViolationException;
-import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
-import org.yaroslaavl.notificationservice.dto.EventDto;
+import org.yaroslaavl.notificationservice.broker.dto.NotificationEventDto;
 import org.yaroslaavl.notificationservice.service.NotificationService;
 
 @Slf4j
@@ -16,23 +16,23 @@ public class NotificationCreateEventListener {
 
     private final NotificationService notificationService;
 
-    @RabbitListener(queues = "${rabbitmq.queues.user.name}", containerFactory = "rabbitListenerContainerFactory")
-    public void handleUserEmailMessage(EventDto event) {
-        processMessage(event, "email");
+    @KafkaListener(topics = "${kafka.topics.user-notification}")
+    public void handleUserEmailMessage(NotificationEventDto event) {
+        processMessage(event);
     }
 
-    @RabbitListener(queues = "${rabbitmq.queues.recruiting.name}", containerFactory = "rabbitListenerContainerFactory")
-    public void handleUserInAppMessage(EventDto event) {
-        processMessage(event, "in-app");
+    @KafkaListener(topics = "${kafka.topics.recruiting-notification}")
+    public void handleUserInAppMessage(NotificationEventDto event) {
+        processMessage(event);
     }
 
-    @RabbitListener(queues = "${rabbitmq.queues.communication.name}", containerFactory = "rabbitListenerContainerFactory")
-    public void handleCommunicationEmailMessage(EventDto event) {
-        processMessage(event, "email");
+    @KafkaListener(topics = "${kafka.topics.communication-notification}")
+    public void handleCommunicationEmailMessage(NotificationEventDto event) {
+        processMessage(event);
     }
 
-    private void processMessage(EventDto event, String channel) {
-        log.info("Received {} notification", channel);
+    private void processMessage(NotificationEventDto event) {
+        log.info("Received {} notification", event.notification().notificationType());
 
         if (notificationService.checkIfExists(event.eventID())) {
             log.warn("Notification already processed");
@@ -48,7 +48,7 @@ public class NotificationCreateEventListener {
             }
             throw e;
         } catch (Exception e) {
-            log.error("Failed to process {} notification: {}", channel, e.getMessage(), e);
+            log.error("Failed to process {} notification: {}", event.notification().notificationType(), e.getMessage(), e);
             throw e;
         }
     }
