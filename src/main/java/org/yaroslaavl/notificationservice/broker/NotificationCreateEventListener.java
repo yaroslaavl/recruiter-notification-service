@@ -6,7 +6,7 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
-import org.yaroslaavl.notificationservice.broker.dto.EventDto;
+import org.yaroslaavl.notificationservice.broker.dto.NotificationEventDto;
 import org.yaroslaavl.notificationservice.service.NotificationService;
 
 @Slf4j
@@ -17,21 +17,21 @@ public class NotificationCreateEventListener {
     private final NotificationService notificationService;
 
     @KafkaListener(topics = "${kafka.topics.user-notification}")
-    public void handleUserEmailMessage(EventDto event) {
+    public void handleUserEmailMessage(NotificationEventDto event) {
         processMessage(event);
     }
 
     @KafkaListener(topics = "${kafka.topics.recruiting-notification}")
-    public void handleUserInAppMessage(EventDto event) {
+    public void handleUserInAppMessage(NotificationEventDto event) {
         processMessage(event);
     }
 
     @KafkaListener(topics = "${kafka.topics.communication-notification}")
-    public void handleCommunicationEmailMessage(EventDto event) {
+    public void handleCommunicationEmailMessage(NotificationEventDto event) {
         processMessage(event);
     }
 
-    private void processMessage(EventDto event) {
+    private void processMessage(NotificationEventDto event) {
         log.info("Received {} notification", event.notification().notificationType());
 
         if (notificationService.checkIfExists(event.eventID())) {
