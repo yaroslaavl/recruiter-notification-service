@@ -1,5 +1,7 @@
 package org.yaroslaavl.notificationservice.config;
 
+import io.confluent.kafka.serializers.KafkaAvroSerializer;
+import org.apache.avro.specific.SpecificRecord;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.TopicPartition;
@@ -18,7 +20,6 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.support.serializer.DelegatingByTypeSerializer;
-import org.springframework.kafka.support.serializer.JsonSerializer;
 import org.springframework.util.backoff.FixedBackOff;
 
 import java.util.HashMap;
@@ -26,7 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Configuration
-public class KafkaErrorHandlingConfig {
+public class KafkaConfig {
 
     @Bean
     KafkaAdmin.NewTopics notificationDltTopics(
@@ -54,10 +55,11 @@ public class KafkaErrorHandlingConfig {
         Map<String, Object> producerProperties = new HashMap<>(kafkaProperties.buildProducerProperties(sslBundles));
         producerProperties.put(ProducerConfig.ACKS_CONFIG, "all");
         producerProperties.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
+        producerProperties.put("avro.remove.java.properties", true);
 
         Map<Class<?>, Serializer<?>> serializers = new LinkedHashMap<>();
         serializers.put(byte[].class, new ByteArraySerializer());
-        serializers.put(Object.class, new JsonSerializer<>());
+        serializers.put(SpecificRecord.class, new KafkaAvroSerializer());
 
         return new KafkaTemplate<>(new DefaultKafkaProducerFactory<>(
                 producerProperties,
