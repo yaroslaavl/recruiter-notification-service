@@ -6,8 +6,10 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
-import org.yaroslaavl.notificationservice.broker.dto.NotificationEventDto;
+import org.yaroslaavl.eventcontract.avro.NotificationEvent;
 import org.yaroslaavl.notificationservice.service.NotificationService;
+
+import java.util.UUID;
 
 @Slf4j
 @Component
@@ -17,38 +19,39 @@ public class NotificationCreateEventListener {
     private final NotificationService notificationService;
 
     @KafkaListener(topics = "${kafka.topics.user-notification}")
-    public void handleUserEmailMessage(NotificationEventDto event) {
+    public void handleUserEmailMessage(NotificationEvent event) {
         processMessage(event);
     }
 
     @KafkaListener(topics = "${kafka.topics.recruiting-notification}")
-    public void handleUserInAppMessage(NotificationEventDto event) {
+    public void handleUserInAppMessage(NotificationEvent event) {
         processMessage(event);
     }
 
     @KafkaListener(topics = "${kafka.topics.communication-notification}")
-    public void handleCommunicationEmailMessage(NotificationEventDto event) {
+    public void handleCommunicationEmailMessage(NotificationEvent event) {
         processMessage(event);
     }
 
-    private void processMessage(NotificationEventDto event) {
-        log.info("Received {} notification", event.notification().notificationType());
+    private void processMessage(NotificationEvent event) {
+        UUID eventId = UUID.fromString(event.getEventID());
+        log.info("Received {} notification", event.getNotification().getNotificationType());
 
-        if (notificationService.checkIfExists(event.eventID())) {
+        if (notificationService.checkIfExists(eventId)) {
             log.warn("Notification already processed");
             return;
         }
 
         try {
-            notificationService.create(event.notification(), event.eventID());
+            notificationService.create(event.getNotification(), eventId);
         } catch (DataIntegrityViolationException e) {
             if (isDuplicateEvent(e)) {
-                log.info("Notification event {} already processed", event.eventID());
+                log.info("Notification event {} already processed", event.getEventID());
                 return;
             }
             throw e;
         } catch (Exception e) {
-            log.error("Failed to process {} notification: {}", event.notification().notificationType(), e.getMessage(), e);
+            log.error("Failed to process {} notification: {}", event.getNotification().getNotificationType(), e.getMessage(), e);
             throw e;
         }
     }

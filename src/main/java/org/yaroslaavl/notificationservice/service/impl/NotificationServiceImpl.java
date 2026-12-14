@@ -8,7 +8,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StreamUtils;
-import org.yaroslaavl.notificationservice.broker.dto.NotificationDto;
 import org.yaroslaavl.notificationservice.database.entity.Notification;
 import org.yaroslaavl.notificationservice.database.entity.enums.EntityType;
 import org.yaroslaavl.notificationservice.database.entity.enums.NotificationType;
@@ -48,10 +47,10 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional
-    public Notification create(NotificationDto notificationDto, UUID eventId) {
-        NotificationType notificationType = NotificationType.valueOf(notificationDto.notificationType());
-        EntityType entityType = EntityType.valueOf(notificationDto.entityType());
-        Map<String, String> requestedVariables = notificationDto.contentVariables();
+    public Notification create(org.yaroslaavl.eventcontract.avro.Notification notificationDto, UUID eventId) {
+        NotificationType notificationType = NotificationType.valueOf(notificationDto.getNotificationType());
+        EntityType entityType = EntityType.valueOf(notificationDto.getEntityType());
+        Map<String, String> requestedVariables = notificationDto.getContentVariables();
         Map<String, String> variables = new HashMap<>(requestedVariables);
 
         if (entityType == EntityType.APPLICATION_STATUS_CHANGED) {
@@ -60,13 +59,13 @@ public class NotificationServiceImpl implements NotificationService {
             }
         }
 
-        String content = renderContent(notificationDto.content(), variables, notificationType, entityType);
+        String content = renderContent(notificationDto.getContent(), variables, notificationType, entityType);
 
         Notification notification = Notification.builder()
                 .eventId(eventId)
-                .userId(notificationDto.userId() != null ? notificationDto.userId() : null)
-                .targetUserId(notificationDto.targetUserId())
-                .entityId(notificationDto.entityId() != null ? UUID.fromString(notificationDto.entityId()) : null)
+                .userId(notificationDto.getUserId() != null ? notificationDto.getUserId() : null)
+                .targetUserId(notificationDto.getTargetUserId())
+                .entityId(notificationDto.getEntityId() != null ? UUID.fromString(notificationDto.getEntityId()) : null)
                 .entityType(entityType)
                 .content(content)
                 .type(notificationType)
@@ -77,15 +76,15 @@ public class NotificationServiceImpl implements NotificationService {
         notificationRepository.saveAndFlush(notification);
         String to;
         if (notificationType == NotificationType.EMAIL) {
-             to = Optional.of(notificationDto.contentVariables())
+             to = Optional.of(notificationDto.getContentVariables())
                     .map(vars -> vars.get("email"))
                     .orElse(null);
 
             if (to == null || to.isBlank()) {
-                to = client.getUserShortInfo(notificationDto.targetUserId()).email();
+                to = client.getUserShortInfo(notificationDto.getTargetUserId()).email();
 
                 if (to == null || to.isBlank()) {
-                    log.error("Missing 'email' in contentVariables: {}", notificationDto.contentVariables());
+                    log.error("Missing 'email' in contentVariables: {}", notificationDto.getContentVariables());
                     throw new MissingEmailException("Missing email in contentVariables");
                 }
             }
@@ -93,7 +92,7 @@ public class NotificationServiceImpl implements NotificationService {
             try {
                 emailService.sendEmail(
                         to,
-                        notificationDto.content() != null ? notificationDto.content() : "Notification",
+                        notificationDto.getContent() != null ? notificationDto.getContent() : "Notification",
                         notification.getContent()
                 );
             } catch (Exception e) {
