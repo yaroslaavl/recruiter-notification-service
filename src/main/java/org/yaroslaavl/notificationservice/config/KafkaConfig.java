@@ -76,7 +76,7 @@ public class KafkaConfig {
         );
         recoverer.setFailIfSendResultIsError(true);
 
-        DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, new FixedBackOff(0L, 0L));
+        DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, new FixedBackOff(2000L, 3L));
         errorHandler.setAckAfterHandle(true);
         return errorHandler;
     }
